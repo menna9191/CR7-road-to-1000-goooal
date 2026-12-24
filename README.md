@@ -2,7 +2,9 @@
 
 A fan website that follows Cristiano Ronaldo's road to 1,000 official career goals.
 
-**991 goals. 9 to go.** (16 December 2026)
+**992 goals. 8 to go.** (23 December 2026)
+
+**[Open the live website](https://menna9191.github.io/CR7-road-to-1000-goooal/)**
 
 ![The website: a 3D glass trophy filled with footballs](preview.jpg)
 
@@ -10,7 +12,8 @@ A fan website that follows Cristiano Ronaldo's road to 1,000 official career goa
 
 - **3D glass trophy:** filled with footballs, one for every goal. Click it and the balls jump.
 - **Goal counter:** the number counts up as you scroll.
-- **He scored! +1:** drops a gold ball into the trophy, with confetti.
+- **Updates by itself:** new goals appear a few hours after he scores.
+- **He scored! +1:** drops a gold ball into the trophy right away, with confetti.
 - **SUIIIII marquee:** moving text and a photo reel you can drag.
 - **1,000 dots:** every goal, coloured by team. Tap a team to light up its goals.
 - **Stadium:** take the shot and watch the crowd celebrate.
@@ -27,37 +30,34 @@ Browsers block sound until you touch the page, so the music starts on your first
 
 Everything you add on the page (photos, songs and +1 goals) is saved only in your own browser. Nothing is uploaded, and other visitors can't see it.
 
-## Update the goal count
+## Automatic goal updates
 
-When he scores, open `index.html` and change:
+Every 3 hours, a GitHub Action reads the full list of Ronaldo's goals from [The Road to 1000 Goals](https://theroadto1000goals.com/). When he has scored, it updates `goals.json`, and the website shows the new count, the new dots, his last goals and a gold ball in the trophy. Visitors who come back see a SUIIIII celebration.
 
-| What | Where |
-| --- | --- |
-| Total goals | `BASE` |
-| Goals for each team (must add up to `BASE`) | `TEAMS` |
-| His last six goals | `RECENT` |
-| Total and date in the footer | search for `16 December 2026` |
+To check for goals right now, open the **Actions** tab, choose **Update goals and publish**, and press **Run workflow**.
 
-The trophy, the dots and the "goals to go" text update by themselves.
+If the goal list can't be read, the website keeps the last count.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole website |
-| `favicon.svg` | The trophy icon in the browser tab |
+| `goals.json` | The latest goal count, updated by GitHub |
+| `.github/workflows/update-goals.yml` | Checks for new goals and publishes the website |
+| `CR7/favicon/` | The icon in the browser tab |
 | `preview.jpg` | The picture at the top of this page |
-| SUIIIII folder | The SUIIIII sound clip |
-| Song folder | The song used with the page, "Till I Collapse" by Eminem |
+| `pics/` | Photos to add to the reel |
+| `suiii sound/` | The SUIIIII sound clip |
 
 ## Sounds
 
-The page does not play the files in these folders by itself. To hear a sound on the page, go to **Your song** and choose it:
+The page does not load these folders by itself. Use **Add photos** for the pictures. For sounds, go to **Your song**:
 
-- **Choose SUIIIII sound:** pick the clip from the SUIIIII folder. It plays when you press **SUIIIII!**, add a goal or score in the stadium.
+- **Choose SUIIIII sound:** pick the clip from `suiii sound/`. It plays when you press **SUIIIII!**, add a goal or score in the stadium.
 - **Choose song:** pick your own copy of any song. It replaces the stadium beat.
 
-Your browser remembers both. "Till I Collapse" belongs to its owners and is not part of this project.
+Your browser remembers both.
 
 ## Built with
 
@@ -70,3 +70,5 @@ Your browser remembers both. "Till I Collapse" belongs to its owners and is not 
 ## Credits
 
 Goal numbers come from [The Road to 1000 Goals](https://theroadto1000goals.com/) and [The Sports Cast](https://thesportscast.net/2026/12/16/how-many-goals-does-ronaldo-have/). Some outlets count one goal fewer.
+
+This is an unofficial page made by a fan. It is not connected to Cristiano Ronaldo, his clubs or his sponsors.

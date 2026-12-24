@@ -1,0 +1,91 @@
+# Checks for new Ronaldo goals every 3 hours and publishes the website.
+# It also runs each time you change a file, and when you press "Run workflow".
+name: Update goals and publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the latest goal count
+        run: |
+          python3 - <<'PY'
+          # Reads Ronaldo's goal list from theroadto1000goals.com and writes goals.json for the page.
+          # If anything looks wrong, it keeps the old goals.json.
+          import csv,io,json,sys,urllib.request,datetime
+          SRC='https://theroadto1000goals.com/ronaldo_goals.csv'
+          TEAMS=['Sporting CP','Manchester United','Real Madrid','Juventus','Portugal','Al Nassr']
+          def get():
+              if len(sys.argv)>1:return open(sys.argv[1],encoding='utf-8').read()
+              q=urllib.request.Request(SRC,headers={'User-Agent':'CR7-road-to-1000 fan site updater (GitHub Actions)'})
+              return urllib.request.urlopen(q,timeout=30).read().decode('utf-8-sig')
+          try:old=json.load(open('goals.json',encoding='utf-8'))
+          except Exception:old={}
+          try:
+              rows=list(csv.DictReader(io.StringIO(get())))
+              nums=[int(float(r['goal_number'])) for r in rows]
+              total=len(rows)
+              assert nums==list(range(1,total+1)),'goal numbers are not 1, 2, 3...'
+              assert 980<=total<=1100,f'odd total {total}'
+              assert total>=old.get('total',0),'the total went down'
+              teams={t:0 for t in TEAMS}
+              for r in rows:
+                  c=r['club'].strip()
+                  assert c in teams,f'unknown team {c}'
+                  teams[c]+=1
+              day=lambda s:datetime.date.fromisoformat(s.strip()[:10])
+              fmt=lambda d:f'{d.day} {d:%b %Y}'
+              recent=[[int(float(r['goal_number'])),r['opponent'].strip().replace('-',' '),fmt(day(r['date'])),r['competition'].strip()] for r in rows[-6:]]
+              last=day(rows[-1]['date'])
+          except Exception as e:
+              print('Kept the old goals.json:',e);sys.exit(0)
+          new={'total':total,'teams':teams,'recent':recent,'asOf':f'{last.day} {last:%B %Y}','source':SRC}
+          if new!=old:
+              json.dump(new,open('goals.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
+              print('goals.json updated:',total,'goals')
+          else:print('No new goals:',total)
+          PY
+
+      - name: Save goals.json in the repository
+        run: |
+          if [ -n "$(git status --porcelain goals.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add goals.json
+            git commit -m "Update goal count"
+            git push
+          fi
+
+      - name: Build the website folder (without the songs)
+        run: |
+          mkdir _site
+          rsync -a --exclude .git --exclude .github --exclude songs --exclude _site ./ _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

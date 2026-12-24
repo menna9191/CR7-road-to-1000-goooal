@@ -1,0 +1,51 @@
+{
+ "total": 992,
+ "teams": {
+  "Sporting CP": 5,
+  "Manchester United": 145,
+  "Real Madrid": 450,
+  "Juventus": 101,
+  "Portugal": 146,
+  "Al Nassr": 145
+ },
+ "recent": [
+  [
+   987,
+   "Al Sadd",
+   "24 Nov 2026",
+   "AFC Champions League"
+  ],
+  [
+   988,
+   "Al Qadsiah",
+   "4 Dec 2026",
+   "Saudi Pro League"
+  ],
+  [
+   989,
+   "Al Shabab",
+   "12 Dec 2026",
+   "Saudi Pro League"
+  ],
+  [
+   990,
+   "Al Fayha",
+   "16 Dec 2026",
+   "Saudi Pro League"
+  ],
+  [
+   991,
+   "Al Fayha",
+   "16 Dec 2026",
+   "Saudi Pro League"
+  ],
+  [
+   992,
+   "Al Ahli",
+   "23 Dec 2026",
+   "Saudi Super Cup"
+  ]
+ ],
+ "asOf": "23 December 2026",
+ "source": "https://theroadto1000goals.com/ronaldo_goals.csv"
+}
